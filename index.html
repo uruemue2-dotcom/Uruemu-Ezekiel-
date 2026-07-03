@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Yape Móvil</title>
+    <style>
+        :root {
+            --bg-gradient-start: #1e0b29;
+            --bg-gradient-end: #3b114d;
+            --card-bg: #ffffff;
+            --yape-purple: #742284;
+            --yape-purple-light: #8e319f;
+            --yape-cyan: #00d2c4; 
+            --text-main: #2c1d30;
+            --text-muted: #7e6e85;
+            --success-green: #00b159;
+            --border-color: #e2d9e6;
+            --processing-amber: #f59e0b;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: '-apple-system', BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        body {
+            background: linear-gradient(135deg, var(--bg-gradient-start), var(--bg-gradient-end));
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            height: 100vh;
+            overflow: hidden;
+            padding: 10px;
+        }
+
+        .app-phone-frame {
+            width: 100%;
+            max-width: 375px;
+            height: 100%;
+            max-height: 680px;
+            background-color: #fcfaff;
+            border-radius: 32px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+            overflow: hidden;
+            position: relative;
+            border: 4px solid #4a1f54;
+        }
+
+        .screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            background-color: #fcfaff;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease-in-out;
+            padding: 20px;
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .screen.hidden {
+            transform: translateX(100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #login-screen.hidden {
+            transform: translateX(-100%);
+        }
+
+        /* --- SCREEN 1: YAPE LOGIN --- */
+        #login-screen {
+            background: linear-gradient(180deg, var(--yape-purple) 0%, #4a1255 100%);
+            color: white;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .brand-logo {
+            font-size: 42px;
+            font-weight: 900;
+            letter-spacing: -1px;
+            color: var(--yape-cyan);
+            font-style: italic;
+        }
+
+        .brand-logo span {
+            color: white;
+        }
+
+        .brand-subtitle {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: -4px;
+            letter-spacing: 1px;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            border-radius: 24px;
+            padding: 24px 20px;
+            color: var(--text-main);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            width: 100%;
+        }
+
+        .login-card h2 {
+            font-size: 20px;
+            font-weight: 800;
+            margin-bottom: 4px;
+            color: var(--yape-purple);
+        }
+
+        .login-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 16px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            margin-bottom: 6px;
+            color: var(--yape-purple);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            font-size: 15px;
+            outline: none;
+            background-color: #faf7fc;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .input-group input::placeholder {
+            color: #bfaec6;
+        }
+
+        .btn-ingresar {
+            width: 100%;
+            padding: 15px;
+            background-color: var(--yape-cyan);
+            color: var(--yape-purple);
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 800;
+            cursor: pointer;
+            margin-top: 4px;
+            box-shadow: 0 4px 12px rgba(0, 210, 196, 0.2);
+        }
+
+        .login-footer {
+            text-align: center;
+            font-size: 11px;
+            opacity: 0.6;
+            margin-bottom: 10px;
+            color: #f3ebf7;
+        }
+
+        /* --- SCREEN 2: YAPE DASHBOARD --- */
+        #main-screen {
+            padding: 0;
+            justify-content: space-between;
+        }
+
+        .main-header {
+            background-color: var(--yape-purple);
+            color: white;
+            padding: 24px 20px 20px 20px;
+            border-radius: 0 0 28px 28px;
+            box-shadow: 0 4px 15px rgba(116, 34, 132, 0.15);
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .user-welcome h3 {
+            font-size: 12px;
+            color: #f3ebf7;
+            opacity: 0.9;
+        }
+
+        .user-welcome p {
+            font-size: 18px;
+            font-weight: 800;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.15);
+            color: white;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .peru-balance-box {
+            background: white;
+            border-radius: 18px;
+            padding: 16px;
+            color: var(--text-main);
+            border-left: 5px solid var(--yape-cyan);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+
+        .balance-title {
+            font-size: 11px;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .balance-value {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--processing-amber);
+            margin: 2px 0;
+            transition: color 0.4s ease;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            padding: 20px 20px 10px 20px;
+        }
+
+        .grid-item-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            opacity: 0.5;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .grid-icon-circle {
+            width: 50px;
+            height: 50px;
+            background-color: #f5edf7;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+            color: var(--yape-purple);
+            box-shadow: 0 2px 6px rgba(116, 34, 132, 0.05);
+            margin-bottom: 6px;
+            border: 1px solid #ede2f0;
+        }
+
+        .grid-item-wrapper span {
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .new-user-card {
+            background-color: #faf0fc;
+            border: 1px dashed #e4cbe7;
+            border-radius: 16px;
+            margin: 0 20px;
+            padding: 12px 14px;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .new-user-card .icon {
+            font-size: 22px;
+        }
+
+        .new-user-card .text h5 {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--yape-purple);
+        }
+
+        .new-user-card .text p {
+            font-size: 11px;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .transactions-block {
+            padding: 16px 20px 20px 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+        }
+
+        .transactions-block h4 {
+            font-size: 14px;
+            font-weight: 800;
+            color: var(--yape-purple);
+            margin-bottom: 10px;
+        }
+
+        .empty-state-container {
+            text-align: center;
+            padding: 24px 16px;
+            background-color: white;
+            border-radius: 18px;
+            border: 1px dashed #e2d9e6;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .empty-icon {
+            font-size: 28px;
+            margin-bottom: 4px;
+            opacity: 0.6;
+        }
+
+        .empty-title {
+            font-size: 12px;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        .empty-desc {
+            font-size: 11px;
+            color: var(--text-muted);
+            max-width: 210px;
+            margin: 3px auto 0 auto;
+        }
+
+        /* --- BLUR YAPE ACTIVATION OVERLAY --- */
+        .activation-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(30, 11, 41, 0.75);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .activation-overlay.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .activation-spinner-card {
+            background-color: white;
+            width: 85%;
+            border-radius: 24px;
+            padding: 26px 20px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .spinner-ring {
+            width: 44px;
+            height: 44px;
+            border: 4px solid #f5edf7;
+            border-top: 4px solid var(--yape-cyan);
+            border-radius: 50%;
+            animation: spin-around 0.8s linear infinite;
+        }
+
+        @keyframes spin-around {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .activation-spinner-card h4 {
+            font-size: 16px;
+            font-weight: 800;
+            color: var(--yape-purple);
+        }
+
+        .activation-spinner-card p {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-phone-frame">
+        
+        <!-- SCREEN 1: LOGIN -->
+        <div class="screen" id="login-screen">
+            <div class="brand-section">
+                <div class="brand-logo">yape<span>.</span></div>
+                <div class="brand-subtitle">Tu dinero al instante</div>
+            </div>
+
+            <div class="login-card">
+                <h2>¡Hola Yapero!</h2>
+                <p>Ingresa tus datos de acceso para activar tu cuenta digital.</p>
+                
+                <form id="loginForm">
+                    <div class="input-group">
+                        <label for="celular">Número de Celular</label>
+                        <input type="text" id="celular" placeholder="Ej. 961635864" maxlength="9" required pattern="9\d{8}" inputmode="numeric">
+                    </div>
+                    
+                    <div class="input-group">
+                        <label for="pass">Clave de Yape (6 dígitos)</label>
+                        <input type="password" id="pass" placeholder="••••••" maxlength="6" required pattern="\d{6}" inputmode="numeric">
+                    </div>
+                    
+                    <button type="submit" class="btn-ingresar">Activar con Yape</button>
+                </form>
+            </div>
+
+            <div class="login-footer">
+                Resguardado por la infraestructura segura del BCP
+            </div>
+        </div>
+
+        <!-- SCREEN 2: ACCOUNT DASHBOARD -->
+        <div class="screen hidden" id="main-screen">
+            
+            <!-- INLINE PROCESSING OVERLAY -->
+            <div class="activation-overlay" id="activationOverlay">
+                <div class="activation-spinner-card">
+                    <div class="spinner-ring"></div>
+                    <h4>Activando tu Yape...</h4>
+                    <p>Sincronizando billetera móvil y validando token de seguridad personal en tiempo real.</p>
+                </div>
+            </div>
+
+            <div class="main-header">
+                <div class="top-bar">
+                    <div class="user-welcome">
+                        <h3 id="accountStatusLabel">Vinculando cuenta...</h3>
+                        <p>Juan Soto</p>
+                    </div>
+                    <button class="btn-logout" id="logoutBtn">Salir</button>
+                </div>
+
+                <div class="peru-balance-box">
+                    <div class="balance-title">Saldo disponible</div>
+                    <div class="balance-value" id="balanceDisplay">S/ 850.000</div>
+                </div>
+            </div>
+
+            <div class="menu-grid">
+                <div class="grid-item-wrapper">
+                    <div class="grid-icon-circle">💸</div>
+                    <span>Yapear</span>
+                </div>
+                <div class="grid-item-wrapper">
+                    <div class="grid-icon-circle">📲</div>
+                    <span>Cobrar</span>
+                </div>
+                <div class="grid-item-wrapper">
+                    <div class="grid-icon-circle">🔍</div>
+                    <span>QR</span>
+                </div>
+                <div class="grid-item-wrapper">
+                    <div class="grid-icon-circle">⚡</div>
+                    <span>Servicios</span>
+                </div>
+            </div>
+
+            <div class="new-user-card">
+                <div class="icon">💜</div>
+                <div class="text">
+                    <h5>¡Todo listo para yapear!</h5>
+                    <p>Comparte tu número asignado para recibir transferencias inmediatas.</p>
+                </div>
+            </div>
+
+            <div class="transactions-block">
+                <h4>Últimos Movimientos</h4>
+                <div class="empty-state-container">
+                    <div class="empty-icon">💜</div>
+                    <div class="empty-title">Aún no tienes movimientos</div>
+                    <div class="empty-desc">Tus envíos y recepciones de dinero figurarán aquí al instante.</div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const logoutBtn = document.getElementById('logoutBtn');
+        const loginScreen = document.getElementById('login-screen');
+        const mainScreen = document.getElementById('main-screen');
+        
+        const activationOverlay = document.getElementById('activationOverlay');
+        const accountStatusLabel = document.getElementById('accountStatusLabel');
+        const balanceDisplay = document.getElementById('balanceDisplay');
+        const gridItems = document.querySelectorAll('.grid-item-wrapper');
+        const pinInput = document.getElementById('pass');
+
+        const CORRECT_PIN = "124508";
+        let timeoutRef = null;
+
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault(); 
+            
+            // Validate the custom pin structure strictly
+            if (pinInput.value !== CORRECT_PIN) {
+                alert("Wrong pin. Please enter the provided pin correctly.");
+                pinInput.value = ""; // Reset only the pin field for a quick retry
+                pinInput.focus();
+                return;
+            }
+            
+            // Switch screen views instantly if pin matches
+            loginScreen.classList.add('hidden');
+            mainScreen.classList.remove('hidden');
+            activationOverlay.classList.add('visible');
+            
+            // Emulate loading validation processes
+            timeoutRef = setTimeout(() => {
+                activationOverlay.classList.remove('visible');
+                
+                accountStatusLabel.textContent = '¡Tu cuenta está activa!';
+                balanceDisplay.style.color = 'var(--yape-purple)';
+                
+                gridItems.forEach(item => {
+                    item.style.opacity = '1';
+                    item.style.pointerEvents = 'auto';
+                    item.style.cursor = 'pointer';
+                });
+            }, 3000);
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            clearTimeout(timeoutRef);
+            mainScreen.classList.add('hidden');
+            loginScreen.classList.remove('hidden');
+            loginForm.reset(); 
+            
+            activationOverlay.classList.remove('visible');
+            accountStatusLabel.textContent = 'Vinculando cuenta...';
+            balanceDisplay.style.color = 'var(--processing-amber)';
+            
+            gridItems.forEach(item => {
+                item.style.opacity = '0.5';
+                item.style.pointerEvents = 'none';
+                item.style.cursor = 'default';
+            });
+        });
+
+        // Block anything other than sequential integers
+        const numericInputs = [document.getElementById('celular'), pinInput];
+        numericInputs.forEach(input => {
+            input.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/\D/g, '');
+            });
+        });
+    </script>
+</body>
+</html>
